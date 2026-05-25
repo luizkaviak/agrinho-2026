@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GadoPro Command Center | Pecuária de Precisão</title>
+    <style>
+        /* --- DESIGN CORE: ULTRA DARK MODE --- */
+        :root {
+            --bg-body: #090b11;
+            --bg-sidebar: #121420;
+            --bg-card: #16192b;
+            --border: #242942;
+            --primary: #00b4d8;
+            --primary-hover: #0077b6;
+            --success: #00f5d4;
+            --danger: #ff5a5f;
+            --warning: #ffb703;
+            --text-main: #f1f3f9;
+            --text-muted: #7e8a9b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo span { color: var(--primary); }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.9rem 1.2rem;
+            text-align: left;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 0.6rem;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .menu-btn:hover, .menu-btn.active {
+            background-color: var(--border);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        main {
+            margin-left: 280px;
+            flex-grow: 1;
+            padding: 2.5rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .user-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        /* --- SISTEMA DE ABAS --- */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* --- PAINÉIS DE MÉTRICAS --- */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0; width: 4px;
+            background-color: var(--primary);
+        }
+
+        .metric-card.alert-border::before { background-color: var(--danger); }
+        .metric-card.success-border::before { background-color: var(--success); }
+
+        .metric-card p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card h3 {
+            font-size: 2.2rem;
+            margin-top: 0.5rem;
+            font-weight: 700;
+        }
+
+        /* --- OPERAÇÕES E AÇÕES --- */
+        .action-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary { background-color: var(--primary); color: #fff; }
+        .btn-success { background-color: var(--success); color: #090b11; }
+        .btn:hover { opacity: 0.85; }
+
+        /* --- FILTROS E BUSCAS CONTROLE --- */
+        .filter-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-dark {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.7rem;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .input-dark:focus { border-color: var(--primary); }
+
+        /* --- TABELAS --- */
+        .panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table-scroll {
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--bg-sidebar);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .badge-success { background: rgba(0, 245, 212, 0.15); color: var(--success); }
+        .badge-warning { background: rgba(255, 183, 3, 0.15); color: var(--warning); }
+
+        /* --- GRID DE FORMULÁRIO --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid, .filter-group { grid-template-columns: 1fr; }
+            main { margin-left: 0; padding: 1.5rem; }
+            aside { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo">🛰️ Gado<span>Pro</span> OS</div>
+        <button class="menu-btn active" onclick="switchTab('dashboard', this)">🛸 Central de Comando</button>
+        <button class="menu-btn" onclick="switchTab('rebanho', this)">🐃 Rebanho Analítico</button>
+        <button class="menu-btn" onclick="switchTab('cadastro', this)">📥 Entrada de Animais</button>
+        <button class="menu-btn" onclick="switchTab('historico', this)">🚜 Histórico de Pastos</button>
+    </aside>
+
+    <main>
+        <header>
+            <h1 id="page-title">Central de Comando</h1>
+            <div class="user-info">🔒 Servidor Conectado • Confinamento Central</div>
+        </header>
+
+        <div id="dashboard" class="tab-content active">
+            <div class="action-bar">
+                <div>
+                    <strong>Módulo de Expansão Rápida:</strong> Carregue novos lotes de leilões imediatamente para a base.
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-success" onclick="comprarLoteMassa(200)">+200 Nelore</button>
+                    <button class="btn btn-primary" onclick="comprarLoteMassa(500)">+500 Angus</button>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <p>Efetivo Bovino Ativo</p>
+                    <h3 id="card-total">14,250</h3>
+                </div>
+                <div class="metric-card success-border">
+                    <p>Ganho de Peso Médio Diário</p>
+                    <h3>1.420 <span style="font-size: 1rem; color:var(--success)">kg/dia</span></h3>
+                </div>
+                <div class="metric-card alert-border">
+                    <p>Alertas Críticos Clínicos</p>
+                    <h3 style="color: var(--danger)">14</h3>
+                </div>
+                <div class="metric-card">
+                    <p>Lotação Global</p>
+                    <h3>4.1 <span style="font-size: 1rem; color:var(--text-muted)">UA/ha</span></h3>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Notificações de Campo (Telemetria Realtime)</h2>
+                <table style="margin-top: 0.5rem;">
+                    <thead>
+                        <tr><th>Dispositivo</th><th>Evento Detectado</th><th>Criticidade</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Colar IoT #8812</td><td>Ritmo de ruminação abaixo do limite configurado</td><td><span class="badge badge-warning">Atenção</span></td></tr>
+                        <tr><td>Balança Passagem 3</td><td>Lote 14 registrou média de engorda ideal</td><td><span class="badge badge-success">Excelente</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="rebanho" class="tab-content">
+            <div class="panel">
+                <h2>Inventário Dinâmico</h2>
+                
+                <div class="filter-group">
+                    <input type="text" id="buscaBrinco" class="input-dark" onkeyup="filtrarRebanho()" placeholder="🔍 Buscar por brinco ou código...">
+                    <select id="filtroRaca" class="input-dark" onchange="filtrarRebanho()">
+                        <option value="">Todas as Raças</option>
+                        <option value="Nelore">Nelore</option>
+                        <option value="Angus">Aberdeen Angus</option>
+                        <option value="Brangus">Brangus</option>
+                    </select>
+                    <select id="filtroCat" class="input-dark" onchange="filtrarRebanho()">
+                        <option value="">Todas as Categorias</option>
+                        <option value="Boi Gordo">Boi Gordo</option>
+                        <option value="Garrote">Garrote</option>
+                        <option value="Novilha">Novilha</option>
+                    </select>
+                </div>
+
+                <div class="table-scroll">
+                    <table id="tabela-bovinos">
+                        <thead>
+                            <tr><th>Brinco</th><th>Raça</th><th>Categoria</th><th>Peso</th><th>Pasto Atual</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>#NEL-4491</td><td>Nelore</td><td>Boi Gordo</td><td>565 kg</td><td>Pasto 02</td></tr>
+                            <tr><td>#ANG-2104</td><td>Angus</td><td>Garrote</td><td>390 kg</td><td>Pasto 07</td></tr>
+                            <tr><td>#BRG-8812</td><td>Brangus</td><td>Novilha</td><td>410 kg</td><td>Pasto 01</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="cadastro" class="tab-content">
+            <div class="panel">
+                <h2>Ficha Cadastral Individual</h2>
+                <form id="form-cadastro" onsubmit="adicionarIndividual(event)">
+                    <div class="form-grid">
+                        <div class="form-group" style="display:flex; flex-direction:column; gap:0.4rem;">
+                            <label>Identificação do Brinco</label>
+                            <input type="text" id="cadBrinco" class="input-dark" placeholder="#NEL-0000" required>
+                        </div>
+                        <div class="form-group" style="display:flex; flex-direction:column; gap:0.4rem;">
+                            <label>Raça</label>
+                            <select id="cadRaca" class="input-dark">
+                                <option value="Nelore">Nelore</option>
+                                <option value="Angus">Aberdeen Angus</option>
+                                <option value="Brangus">Brangus</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display:flex; flex-direction:column; gap:0.4rem;">
+                            <label>Categoria Operacional</label>
+                            <select id="cadCat" class="input-dark">
+                                <option value="Boi Gordo">Boi Gordo</option>
+                                <option value="Garrote">Garrote</option>
+                                <option value="Novilha">Novilha</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display:flex; flex-direction:column; gap:0.4rem;">
+                            <label>Peso (KG)</label>
+                            <input type="number" id="cadPeso" class="input-dark" required>
+                        </div>
+                        <div class="form-group" style="display:flex; flex-direction:column; gap:0.4rem;">
+                            <label>Piquete Destino</label>
+                            <input type="text" id="cadPasto" class="input-dark" placeholder="Pasto 01" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">Processar Entrada</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="historico" class="tab-content">
+            <div class="panel">
+                <h2>Log de Rotação de Pastagens</h2>
+                <table id="tabela-historico" style="margin-top:1rem;">
+                    <thead>
+                        <tr><th>Data/Hora</th><th>Lote / Origem</th><th>Destino</th><th>Motivo Manejo</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>25/05/2026</td><td>Lote #NEL-Norte → Pasto 04</td><td>Pasto 05</td><td>Manejo Rotacionado (Alívio)</td></tr>
+                        <tr><td>24/05/2026</td><td>Lote #ANG-Sul → Pasto 01</td><td>Pasto 07</td><td>Pesagem Diária Automática</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let totalGado = 14250;
+
+        function switchTab(tabId, button) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            button.classList.add('active');
+            document.getElementById('page-title').innerText = button.innerText.substring(2);
+        }
+
+        function injetarLinhaTabela(brinco, raca, cat, peso, local) {
+            const tbody = document.getElementById('tabela-bovinos').getElementsByTagName('tbody')[0];
+            const row = tbody.insertRow(0);
+            row.innerHTML = `<td><strong>${brinco}</strong></td><td>${raca}</td><td>${cat}</td><td>${peso}</td><td>${local}</td>`;
+        }
+
+        function adicionarIndividual(e) {
+            e.preventDefault();
+            const brinco = document.getElementById('cadBrinco').value;
+            const raca = document.getElementById('cadRaca').value;
+            const cat = document.getElementById('cadCat').value;
+            const peso = document.getElementById('cadPeso').value + " kg";
+            const pasto = document.getElementById('cadPasto').value;
+
+            injetarLinhaTabela(brinco, raca, cat, peso, pasto);
+            totalGado++;
+            document.getElementById('card-total').innerText = totalGado.toLocaleString('pt-BR');
+            
+            // Registra no histórico de movimentação
+            registrarHistorico(brinco, "Entrada Direta", pasto, "Novo Registro Cadastrado");
+            
+            document.getElementById('form-cadastro').reset();
+            switchTab('rebanho', document.querySelector("button[onclick*='rebanho']"));
+        }
+
+        function comprarLoteMassa(quantidade) {
+            const racas = ["Nelore", "Angus", "Brangus"];
+            const categorias = ["Boi Gordo", "Garrote", "Novilha"];
+            
+            for (let i = 0; i < quantidade; i++) {
+                let id = "#" + (quantidade === 200 ? "NEL" : "ANG") + "-" + Math.floor(1000 + Math.random() * 9000);
+                let raca = quantidade === 200 ? "Nelore" : "Angus";
+                let cat = categorias[Math.floor(Math.random() * categorias.length)];
+                let peso = Math.floor(320 + Math.random() * 250) + " kg";
+                let pasto = "Pasto " + Math.floor(1 + Math.random() * 12);
+
+                injetarLinhaTabela(id, raca, cat, peso, pasto);
+            }
+
+            totalGado += quantidade;
+            document.getElementById('card-total').innerText = totalGado.toLocaleString('pt-BR');
+            registrarHistorico(`LOTE +${quantidade}`, "Mercado/Leilão", "Piquetes Rotativos", "Compra em Massa via Dashboard");
+            alert(`Sucesso! Integração de lote com ${quantidade} cabeças processada.`);
+        }
+
+        function registrarHistorico(lote, origem, destino, motivo) {
+            const tbody = document.getElementById('tabela-historico').getElementsByTagName('tbody')[0];
+            const row = tbody.insertRow(0);
+            const dataAtual = new Date().toLocaleDateString('pt-BR');
+            row.innerHTML = `<td>${dataAtual}</td><td>${lote} → ${origem}</td><td>${destino}</td><td>${motivo}</td>`;
+        }
+
+        // MOTOR DE FILTRAGEM MULTI-VARIÁVEL (Brinco + Raça + Categoria)
+        function filtrarRebanho() {
+            const busca = document.getElementById('buscaBrinco').value.toUpperCase();
+            const racaFiltro = document.getElementById('filtroRaca').value.toUpperCase();
+            const catFiltro = document.getElementById('filtroCat').value.toUpperCase();
+            
+            const linhas = document.getElementById('tabela-bovinos').getElementsByTagName('tr');
+
+            for (let i = 1; i < linhas.length; i++) {
+                let tdBrinco = linhas[i].getElementsByTagName('td')[0];
+                let tdRaca = linhas[i].getElementsByTagName('td')[1];
+                let tdCat = linhas[i].getElementsByTagName('td')[2];
+
+                if (tdBrinco && tdRaca && tdCat) {
+                    let txtBrinco = tdBrinco.textContent || tdBrinco.innerText;
+                    let txtRaca = tdRaca.textContent || tdRaca.innerText;
+                    let txtCat = tdCat.textContent || tdCat.innerText;
+
+                    let atendeBusca = txtBrinco.toUpperCase().indexOf(busca) > -1;
+                    let atendeRaca = racaFiltro === "" || txtRaca.toUpperCase() === racaFiltro;
+                    let atendeCat = catFiltro === "" || txtCat.toUpperCase() === catFiltro;
+
+                    if (atendeBusca && atendeRaca && atendeCat) {
+                        linhas[i].style.display = "";
+                    } else {
+                        linhas[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
